@@ -57,6 +57,17 @@ from server.hdmi_schedules import (
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     auto_build_on_startup()
+    # Restore the known device list (as offline) so devices survive a restart.
+    state.load_persisted_clients()
+    for cid, info in list(state.clients.items()):
+        saved_lock = get_lock(cid)
+        if saved_lock:
+            info.volume_locked = True
+            info.locked_volume = int(saved_lock["volume"])
+            info.volume = int(saved_lock["volume"])
+        saved_hdmi = get_hdmi_schedule(cid)
+        if saved_hdmi:
+            info.hdmi_schedule = saved_hdmi
     yield
 
 
@@ -692,6 +703,7 @@ async def rename_client(client_id: str, body: RenameBody, _: str = Depends(auth_
     if not info:
         raise HTTPException(status_code=404, detail="Client not found")
     info.name = body.name.strip()
+    state._persist(info)
     if info.ws is not None:
         try:
             await info.ws.send_json({"type": "rename", "name": info.name})

@@ -7,6 +7,10 @@ from typing import Any
 
 from fastapi import WebSocket
 
+from server.clients_store import all_clients as all_persisted_clients
+from server.clients_store import remove_client as remove_persisted_client
+from server.clients_store import save_client as save_persisted_client
+
 
 @dataclass
 class ClientInfo:
@@ -97,7 +101,46 @@ class AppState:
                 ws=ws,
             )
             self.clients[client_id] = info
-            return info
+        self._persist(info)
+        return info
+
+    def _persist(self, info: "ClientInfo") -> None:
+        try:
+            save_persisted_client(
+                info.client_id,
+                {
+                    "name": info.name,
+                    "hostname": info.hostname,
+                    "version": info.version,
+                    "sha256": info.sha256,
+                    "volume": info.volume,
+                    "last_seen": info.last_seen,
+                    "connected_at": info.connected_at,
+                },
+            )
+        except Exception:
+            pass
+
+    def load_persisted_clients(self) -> None:
+        """Restore known devices (as offline) so they survive a server restart."""
+        for cid, data in all_persisted_clients().items():
+            if cid in self.clients:
+                continue
+            try:
+                self.clients[cid] = ClientInfo(
+                    client_id=cid,
+                    name=data.get("name") or data.get("hostname") or cid,
+                    hostname=data.get("hostname") or "unknown",
+                    connected_at=float(data.get("connected_at") or 0.0),
+                    last_seen=float(data.get("last_seen") or 0.0),
+                    volume=int(data.get("volume") or 80),
+                    status="offline",
+                    version=str(data.get("version") or ""),
+                    sha256=str(data.get("sha256") or ""),
+                    ws=None,
+                )
+            except Exception:
+                continue
 
     async def unregister_client(self, client_id: str, ws: WebSocket | None = None) -> None:
         async with self.lock:
@@ -109,7 +152,10 @@ class AppState:
             info.status = "offline"
             info.ws = None
             info.playing = False
+            info.video_playing = False
+            info.playing_name = ""
             info.last_seen = time.time()
+        self._persist(info)
 
     async def touch_client(self, client_id: str, **kwargs: Any) -> None:
         async with self.lock:
@@ -244,7 +290,8 @@ class AppState:
                     await info.ws.close()
                 except Exception:
                     pass
-            return True
+        remove_persisted_client(client_id)
+        return True
 
 
 state = AppState()

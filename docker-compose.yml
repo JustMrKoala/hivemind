@@ -1,0 +1,29 @@
+services:
+  remospeaker:
+    build: .
+    image: remospeaker:latest
+    container_name: remospeaker
+    restart: unless-stopped
+    ports:
+      - "18765:18765"
+    environment:
+      REMOSPEAKER_HOST: "0.0.0.0"
+      REMOSPEAKER_PORT: "18765"
+      REMOSPEAKER_ADMIN_PASSWORD: "${REMOSPEAKER_ADMIN_PASSWORD:-default}"
+      REMOSPEAKER_CLIENT_TOKEN: "${REMOSPEAKER_CLIENT_TOKEN:-remo-client-secret}"
+      REMOSPEAKER_PUBLIC_URL: "${REMOSPEAKER_PUBLIC_URL:-http://localhost:18765}"
+      REMOSPEAKER_MAX_UPLOAD_MB: "${REMOSPEAKER_MAX_UPLOAD_MB:-500}"
+    volumes:
+      - remospeaker_uploads:/app/server/uploads
+      - remospeaker_data:/app/server/data
+      - ./dist:/app/dist
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:18765/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  remospeaker_uploads:
+  remospeaker_data:

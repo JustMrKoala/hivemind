@@ -1,0 +1,8 @@
+[project]
+name = "remospeaker"
+version = "1.1.0"
+description = "Multi-client remote MP3 playback and volume control"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+include = ["server*"]

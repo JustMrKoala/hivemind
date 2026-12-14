@@ -1,6 +1,6 @@
-# RemoSpeaker
+# Hivemind
 
-Control a fleet of Windows PCs from one web panel. Upload audio or video, play it on every online client at once, force or lock volume, pick each device's sound output, arm a video to fire on the next HDMI plug-in, and run commands across devices. Installed clients reconnect on their own and update themselves when a newer build lands on the server.
+Hivemind controls a fleet of Windows PCs from one web panel. Upload audio or video, play it on every online client at once, force or lock volume, pick each device's sound output, arm a video to fire on the next HDMI plug-in, and run commands across devices. Installed clients reconnect on their own and update themselves when a newer build lands on the server.
 
 Open source under the [MIT license](LICENSE).
 
@@ -53,7 +53,7 @@ Credentials live on the server in `/home/server/remospeaker/.env`. The first dep
 ## Quick start (local, without Docker)
 
 ```powershell
-cd RemoSpeaker
+cd hivemind
 $env:REMOSPEAKER_ADMIN_PASSWORD = "your-strong-password"
 $env:REMOSPEAKER_CLIENT_TOKEN = "your-client-token"
 $env:REMOSPEAKER_PORT = "18765"
@@ -140,7 +140,7 @@ Update checks use the shared client token (`REMOSPEAKER_CLIENT_TOKEN`).
 | `REMOSPEAKER_CLIENT_TOKEN` | `remo-client-secret` | Shared client auth token (change it) |
 | `REMOSPEAKER_PUBLIC_URL` | _(empty)_ | Public base URL behind a proxy |
 | `REMOSPEAKER_MAX_UPLOAD_MB` | `500` | Max MP3/MP4 size |
-| `REMOSPEAKER_APP_NAME` | `RemoSpeaker` | Display name shown in the panel and browser tab |
+| `REMOSPEAKER_APP_NAME` | `Hivemind` | Display name shown in the panel and browser tab |
 
 The admin password can also be changed from the panel's **Setup** tab, which stores it in `server/data/settings.json` and takes priority over the environment variable.
 
@@ -164,7 +164,7 @@ It checks the index page, static assets, login, upload, play, and volume endpoin
 ## Layout
 
 ```
-RemoSpeaker/
+hivemind/
   server/           FastAPI app + admin UI
   client/           Windows client + bootstrap sources
   scripts/          Run / build / smoke-test helpers
@@ -174,7 +174,7 @@ RemoSpeaker/
 
 ## Branding
 
-The panel is unbranded by default. Set `REMOSPEAKER_APP_NAME` to change the display name shown in the admin panel and the browser tab, no rebuild needed:
+The panel shows **Hivemind** by default. Set `REMOSPEAKER_APP_NAME` to change the display name shown in the admin panel and the browser tab, no rebuild needed:
 
 ```bash
 export REMOSPEAKER_APP_NAME="Acme Audio"
@@ -182,7 +182,7 @@ export REMOSPEAKER_APP_NAME="Acme Audio"
 
 The installer's one dialog just reports "Clean install complete" and whether it ran as administrator, with no product name.
 
-Internal identifiers stay `RemoSpeaker`: the client/watchdog/setup EXE names, the `%LOCALAPPDATA%\RemoSpeaker` install folder, and the `RemoSpeaker` startup registry entry. For a full rebrand, find-and-replace `RemoSpeaker` across `client/` and `server/config.py`, rename the files in `client/`, and rebuild. Ship your own EXE icon with `build_client.ps1 -IconPath` (see above).
+Internal identifiers stay `RemoSpeaker`: the client/watchdog/setup EXE names, the `%LOCALAPPDATA%\RemoSpeaker` install folder, and the `RemoSpeaker` startup registry entry (the `REMOSPEAKER_*` environment variables too). For a full rebrand, find-and-replace `RemoSpeaker` across `client/` and `server/config.py`, rename the files in `client/`, and rebuild. Ship your own EXE icon with `build_client.ps1 -IconPath` (see above).
 
 ## Contributing
 

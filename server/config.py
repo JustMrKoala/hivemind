@@ -16,7 +16,7 @@ DATA_DIR.mkdir(parents=True, exist_ok=True)
 # Display name shown in the admin panel and browser tab. Set REMOSPEAKER_APP_NAME to
 # rebrand the UI without touching code. (Internal names, e.g. the client EXE and install
 # folder, stay "RemoSpeaker"; see the README's Branding section for a full rebrand.)
-APP_NAME = os.environ.get("REMOSPEAKER_APP_NAME", "RemoSpeaker").strip() or "RemoSpeaker"
+APP_NAME = os.environ.get("REMOSPEAKER_APP_NAME", "Hivemind").strip() or "Hivemind"
 
 HOST = os.environ.get("REMOSPEAKER_HOST", "0.0.0.0")
 PORT = int(os.environ.get("REMOSPEAKER_PORT", "18765"))
